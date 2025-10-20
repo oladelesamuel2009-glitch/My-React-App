@@ -1,11 +1,21 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import emailjs from '@emailjs/browser';
 
-const Contact = () => {
+
+const ContactForm = () => {
+  const form = useRef();
+  const [isSent, setIsSent] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    user_name: '',
+    user_email: '',
     message: ''
   });
+
+  // Replace these with your actual EmailJS credentials
+  const EMAILJS_SERVICE_ID = 'service_3pjypbs';
+  const EMAILJS_TEMPLATE_ID = 'template_hhce4b9';
+  const EMAILJS_PUBLIC_KEY = 'H80JDfarutz49DQjL';
 
   const handleChange = (e) => {
     setFormData({
@@ -14,56 +24,118 @@ const Contact = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const sendEmail = (e) => {
     e.preventDefault();
-    // Handle form submission here
-    console.log('Form submitted:', formData);
-    // Reset form
-    setFormData({ name: '', email: '', message: '' });
+    setIsLoading(true);
+
+    emailjs.sendForm(
+      EMAILJS_SERVICE_ID,
+      EMAILJS_TEMPLATE_ID,
+      form.current,
+      EMAILJS_PUBLIC_KEY
+    )
+    .then((result) => {
+      console.log('Email sent successfully!', result.text);
+      setIsSent(true);
+      setIsLoading(false);
+      setFormData({
+        user_name: '',
+        user_email: '',
+        message: ''
+      });
+      
+      // Reset success message after 5 seconds
+      setTimeout(() => {
+        setIsSent(false);
+      }, 5000);
+    }, (error) => {
+      console.log('Failed to send email:', error.text);
+      setIsLoading(false);
+      alert('Sorry, there was an error sending your message. Please try again.');
+    });
   };
 
   return (
-    <section id="contact" className="section">
-      <h2>Get In Touch</h2>
-      <div className="contact-form">
-        <form onSubmit={handleSubmit}>
+    <section id="contact" className="contact-section">
+      <div className="contact-container">
+        <h2 className="contact-title">Get In Touch</h2>
+        <p className="contact-subtitle">
+          Have a project in mind or want to collaborate? Feel free to reach out!
+        </p>
+
+        {isSent && (
+          <div className="success-message">
+            ✅ Thank you! Your message has been sent successfully. I'll get back to you soon.
+          </div>
+        )}
+
+        <form ref={form} onSubmit={sendEmail} className="contact-form">
           <div className="form-group">
-            <label htmlFor="name">Name</label>
+            <label htmlFor="user_name" className="form-label">
+              Your Name *
+            </label>
             <input
               type="text"
-              id="name"
-              name="name"
-              value={formData.name}
+              id="user_name"
+              name="user_name"
+              value={formData.user_name}
               onChange={handleChange}
+              className="form-input"
+              placeholder="Enter your name"
               required
             />
           </div>
+
           <div className="form-group">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="user_email" className="form-label">
+              Your Email *
+            </label>
             <input
               type="email"
-              id="email"
-              name="email"
-              value={formData.email}
+              id="user_email"
+              name="user_email"
+              value={formData.user_email}
               onChange={handleChange}
+              className="form-input"
+              placeholder="Enter your email"
               required
             />
           </div>
+
           <div className="form-group">
-            <label htmlFor="message">Message</label>
+            <label htmlFor="message" className="form-label">
+              Your Message *
+            </label>
             <textarea
               id="message"
               name="message"
               value={formData.message}
               onChange={handleChange}
+              className="form-textarea"
+              placeholder="Tell me about your project or just say hello..."
+              rows="6"
               required
-            ></textarea>
+            />
           </div>
-          <button type="submit" className="submit-btn">Send Message</button>
+
+          <button 
+            type="submit" 
+            className={`submit-button ${isLoading ? 'loading' : ''}`}
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <>
+                <span className="spinner"></span>
+                Sending...
+              </>
+            ) : (
+              'Send Message'
+            )}
+          </button>
         </form>
       </div>
     </section>
   );
 };
 
-export default Contact;
+export default ContactForm;

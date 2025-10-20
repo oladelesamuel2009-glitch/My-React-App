@@ -7,6 +7,7 @@ import Projects from './Component/Projects';
 import Skills from './Component/Skills';
 import Contact from './Component/Contact';
 import Footer from './Component/Footer';
+import { BrowserRouter } from 'react-router-dom';
 
 function App() {
   return (
@@ -14,11 +15,14 @@ function App() {
       <Header />
       <Hero />
       <About />
+       
       <Skills />
       <Projects />
       <Contact />
       <Footer />
+      
     </div>
+
   );
 }
 
